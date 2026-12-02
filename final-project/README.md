@@ -169,7 +169,7 @@ pip install -r requirements.txt
 
 | Name | LinkedIn | GitHub |
 |---|---|---|
-| **Mohamed Ali Shatla** | [LinkedIn](https://www.linkedin.com/in/mohamed-ali-shatla/) | [GitHub](https://github.com/M) |
+| **Mohamed Ali Shatla** | [LinkedIn](https://www.linkedin.com/in/mohamed-ali-shatla/) | [GitHub](https://github.com/Mohamed-Ali-Shatla) |
 | **Salma Mamdouh Abdelfatah Abdelkareem** | [LinkedIn](https://www.linkedin.com/in/salmaa-mamdouh) | [GitHub](https://github.com/Salma-Mamdouh) |
 | **Omar Tamer Fawzy** | [LinkedIn](https://www.linkedin.com/in/omar-tamer7777) | [GitHub](https://github.com/omartamer65455) |
 | **Habiba Sameh Shoaib** | [LinkedIn](https://www.linkedin.com/in/habiba-sameh-shoaib/) | [GitHub](https://github.com/habibasamehibrahem126-cmyk) |
