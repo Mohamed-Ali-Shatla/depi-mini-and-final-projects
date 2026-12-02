@@ -54,7 +54,9 @@ competitive-analysis/
 │   └── 5_competitive/      # person 5
 │
 └── dashboard/
+    └── code folders        # person 6
     └── app.py              # person 6
+    └── run_dashboard.bat   # person 6 (run dashboard)
 ```
 
 **كل واحد بيشتغل في فولدره بس.** ده بيمنع تقريبًا كل الـ conflicts.
