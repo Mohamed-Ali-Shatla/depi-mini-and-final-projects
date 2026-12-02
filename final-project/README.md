@@ -1,145 +1,176 @@
-# Competitive Analysis
+# Egyptian App Market — Competitive Review Intelligence
 
-تحليل تنافسي لتقييمات تطبيقات Google Play المصرية (اتصالات، مدفوعات، توصيل).
-بنسحب التقييمات، ننضّفها، نصنّفها بالموديل حسب الموضوع والخطورة، وبعدين نكتشف الفجوات بين الشركات المنافسة ونعرضها في Dashboard.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B)
+![NLP](https://img.shields.io/badge/NLP-BERTopic%20%26%20Transformers-0F6B5C)
+![Dataset](https://img.shields.io/badge/Reviews-63%2C204%20%7C%2016%20Apps%20%7C%205%20Domains-2D4F8A)
 
----
+An end-to-end NLP and Business Intelligence pipeline for competitive analysis of **63,204 Google Play customer reviews** across **5 major sectors** and **16 leading Egyptian mobile apps** (spanning **July 2023 – September 2026**).
 
-## الفريق
-
-| # | الدور | الاسم | حساب GitHub | Branch |
-|---|---|---|---|---|
-| 1 | جمع الداتا | | | `person1-collection` |
-| 2 | التطبيع اللغوي | | | `person2-normalization` |
-| 3 | التنضيف و EDA | | | `person3-cleaning` |
-| 4 | الموديل | | | `person4-model` |
-| 5 | التحليل التنافسي | | | `person5-competitive` |
-| 6 | Dashboard | | | `person6-dashboard` |
+The project transforms raw, noisy Egyptian Arabic and Franco-Arab user feedback into standardized topic classifications, complaint severity levels, cross-competitor gap insights, and an interactive **Arabic (RTL) Streamlit Dashboard** with offline HTML report export.
 
 ---
 
-## الملفات المهمة
+## Covered Sectors & Applications
 
-| الملف | فيه إيه |
-|---|---|
-| [`docs/schema.md`](docs/schema.md) | أعمدة كل ملفات الداتا (اقراه قبل ما تكتب أي كود) |
-| [`docs/`](docs/) | ملف المهام (الملف 1) والتايم لاين (الملف 2) |
+| Domain | Applications | Total Reviews |
+|---|---|---:|
+| **Transport Services** | Careem, DiDi, inDrive, Uber | 15,998 |
+| **Telecom** | Orange Egypt, Vodafone Egypt, WE | 12,000 |
+| **E-commerce** | Amazon, Jumia, Noon | 11,999 |
+| **Payments** | Etisalat Cash, Fawry, Instapay | 11,999 |
+| **Banking** | Banque Misr, CIB, NBE | 11,208 |
+| **Total** | **16 Apps** | **63,204** |
 
 ---
 
-## شكل الريبو
+## End-to-End Pipeline Architecture
 
-```
-competitive-analysis/
-├── README.md
-├── requirements.txt
-├── .gitignore
-│
-├── docs/
-│   └── schema.md
-│
-├── data/
-│   ├── raw/          raw_data.csv              # person 1
-│   ├── cleaned/      cleaned_a.csv             # person 2
-│   │                 cleaned_final.csv         # person 3
-│   └── processed/    model_output.csv          # person 4
-│                     competitive_output.csv    # person 5
-│                     gaps_summary.csv          # person 5
-│
-├── notebooks/
-│   ├── 1_collection/       # person 1
-│   ├── 2_normalization/    # person 2
-│   ├── 3_cleaning_eda/     # person 3
-│   ├── 4_model/            # person 4
-│   └── 5_competitive/      # person 5
-│
-└── dashboard/
-    └── code folders        # person 6
-    └── app.py              # person 6
-    └── run_dashboard.bat   # person 6 (run dashboard)
+```text
+Google Play Store (google-play-scraper)
+   │
+   ▼  1. Collection (notebooks/1_collection/)
+data/raw/raw_data.csv (63,209 reviews)
+   │
+   ▼  2. Arabic & Franco-Arab Normalization (notebooks/2_normalization/)
+data/cleaned/cleaned_a.csv
+   │
+   ▼  3. Cleaning & Exploratory Data Analysis (notebooks/3_cleaning_eda/)
+data/cleaned/cleaned_final.csv (63,204 reviews)
+   │
+   ▼  4. Topic Modeling & Severity Classification (notebooks/4_model/)
+data/processed/model_output.csv (22 topics + High/Medium/Low severity)
+   │
+   ▼  5. Competitive Gap Analysis (notebooks/5_competitive/)
+data/processed/competitive_output.csv & gaps_summary.csv
+   │
+   ▼  6. Interactive BI & Offline Reporting (dashboard/)
+Arabic (RTL) Streamlit + Plotly Dashboard & Self-Contained HTML Export
 ```
 
-**كل واحد بيشتغل في فولدره بس.** ده بيمنع تقريبًا كل الـ conflicts.
+---
+
+## Key Features & Methodology
+
+- **Egyptian Arabic & Franco-Arab Normalization:** Dedicated text normalization handling Egyptian dialect variations, Franco-Arab (`is_franco`) detection, and noise filtering.
+- **Multi-Domain Topic Modeling (`BERTopic`):** Contrastive `sentence-transformers` embeddings paired with UMAP dimensionality reduction and HDBSCAN clustering, mapped to **22 standardized, brand-agnostic Arabic business topics**.
+- **Hybrid Severity Classification:** Evaluates all **22,208 negative reviews** into **High** (3,845), **Medium** (10,065), and **Low** (8,298) severity tiers while keeping positive and neutral reviews unassigned (`NaN`).
+- **Competitive Gap Detection:** Computes per-app and per-topic `complaint_pct`, `praise_pct`, and `net_sentiment` (`praise_pct - complaint_pct`) to surface statistically meaningful competitive advantages and pain points.
+- **Interactive Arabic (RTL) Dashboard:** Built with Streamlit and Plotly, featuring:
+  - Dynamic **common overlapping date-window** filtering for fair cross-app comparisons.
+  - **Small-sample protection** (`MIN_N_HEATMAP = 30`, `MIN_N_GAP = 100`) with Wilson 95% confidence intervals.
+  - **Low-information review filtering** (`is_low_information`) to exclude short/spam generic praise.
+  - **100% offline HTML report export** embedding `Plotly.js` inline.
+  - Full analytical and architectural documentation is available in [`dashboard/README.md`](dashboard/README.md).
 
 ---
 
-## أول مرة تشتغل
+## Dashboard Preview
 
-### 1. حمّل الريبو
+### KPI Summary & App Overview
+![KPI Summary & App Overview](screenshots/kpi_overview.png)
+
+### Sector Leader & Strengths Card
+![Sector Leader & Strengths Card](screenshots/sector_leader.png)
+
+### Top 5 Problems by Severity & Monthly Complaint Trend
+![Top 5 Problems by Severity & Monthly Complaint Trend](screenshots/top_problems_and_trend.png)
+
+### Net Sentiment Diagnosis: Strengths vs. Weaknesses
+![Net Sentiment Diagnosis: Strengths vs. Weaknesses](screenshots/net_sentiment_diagnosis.png)
+
+### Competitive Net Sentiment Gaps
+![Competitive Net Sentiment Gaps](screenshots/competitive_gaps.png)
+
+---
+
+## Quick Start
+
+### 1. Clone the Repository
 
 ```bash
-git clone <رابط-الريبو>
-cd competitive-analysis
+git clone <repository-url>
+cd "final projet"
 ```
 
-### 2. اعمل virtual environment
+### 2. Run the Interactive Dashboard
 
-**Windows:**
 ```bash
+cd dashboard
 python -m venv venv
+
+# Windows
 venv\Scripts\activate
+# macOS / Linux
+# source venv/bin/activate
+
+pip install -r requirements.txt
+
+# Optional (recommended for faster startup): build the Parquet cache
+python scripts/build_processed.py
+
+# Launch the dashboard
+streamlit run app.py
 ```
 
-**Mac / Linux:**
+On Windows, you can also launch the dashboard directly using [`dashboard/run_dashboard.bat`](dashboard/run_dashboard.bat).
+
+### 3. Run Dashboard Tests
+
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+cd dashboard
+python -m pytest
 ```
 
-### 3. نزّل المكتبات
+### 4. Re-run the Full NLP & Data Pipeline (Optional)
+
+To execute the data collection, normalization, EDA, or `BERTopic` modeling notebooks from the root directory, install the full pipeline dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-> المكتبات الخاصة بالشخص 4 تقيلة. لو مش إنت، شوف التعليقات جوه `requirements.txt` ونزّل اللي محتاجه بس.
+> **Note:** `notebooks/4_model/Habiba_Sameh.ipynb` uses `bertopic`, `sentence-transformers`, and `transformers` and is optimized for GPU acceleration (Google Colab T4/A100).
 
 ---
 
-## طريقة الشغل اليومية على Git
+## Repository Structure
 
-`main` فيه الشغل الجاهز بس. **محدش بيشتغل عليه مباشرة.**
-
-### أول مرة (مرة واحدة)
-
-```bash
-git checkout -b person1-collection      # غيّر الاسم لاسم branch بتاعك
+```text
+.
+├── README.md
+├── requirements.txt                    # Full pipeline dependencies
+├── data/
+│   ├── raw/                            # Raw scraped Google Play reviews (overall & per-app)
+│   ├── cleaned/                        # Normalized & cleaned datasets
+│   └── processed/                      # Model outputs, competitive metrics & gap summaries
+├── notebooks/
+│   ├── 1_collection/                   # Google Play review scraping
+│   ├── 2_normalization/                # Arabic & Franco-Arab text normalization
+│   ├── 3_cleaning_eda/                 # Cleaning & Exploratory Data Analysis
+│   ├── 4_model/                        # BERTopic modeling & hybrid severity classification
+│   └── 5_competitive/                  # Competitive benchmarking & gap extraction
+├── dashboard/
+│   ├── app.py                          # Streamlit entrypoint
+│   ├── README.md                       # Detailed dashboard & methodology documentation
+│   ├── requirements.txt                # Dashboard-specific dependencies
+│   ├── run_dashboard.bat               # Windows one-click launcher
+│   ├── scripts/build_processed.py      # Parquet cache builder
+│   ├── src/review_dashboard/           # Modular dashboard source package
+│   └── tests/                          # pytest + Streamlit AppTest suite
+├── docs/
+│   └── schema.md                       # Dataset schema specification
+└── screenshots/                        # Dashboard preview images
 ```
 
-### كل يوم
-
-```bash
-git pull origin main                    # قبل ما تبدأ
-# ... اشتغل ...
-git add .
-git commit -m "وصف قصير للي عملته"
-git push -u origin person1-collection
-```
-
-### لما تخلص حاجة
-
-1. افتح الريبو على GitHub واضغط **Compare & pull request**.
-2. واحد من الفريق يراجعها.
-3. يضغط **Merge**.
-
 ---
 
-## قواعد الفريق
+## Team
 
-- اقرا `docs/schema.md`. ممنوع تحذف عمود أو تغيّر اسمه، وتضيف أعمدتك بس.
-- احفظ أي CSV كده: `df.to_csv(path, index=False, encoding="utf-8-sig")`
-- ملف الداتا بيعدّله صاحبه بس، والباقي بيقروه.
-- لو خلصت بدري، سلّم فورًا. أي يوم بيتوفر بيروح للي بعدك.
-- لو اتأخرت 3 أيام أو أكتر، بلّغ الفريق في نفس اليوم.
-- لو محتاج تغيّر في الـ Schema، كلّم الفريق الأول وعدّل `docs/schema.md`.
-- متعملش commit للـ `venv/` (موجود في `.gitignore`).
-
----
-
-## القطاعات
-
-| القطاع | `domain` |
-|---|---|
-| اتصالات | `Telecom` |
-| مدفوعات | `Payments` |
-| توصيل | `Delivery` |
+| Name | LinkedIn | GitHub |
+|---|---|---|
+| **Mohamed Ali Shatla** | [LinkedIn](https://www.linkedin.com/in/mohamed-ali-shatla/) | [GitHub](https://github.com/M) |
+| **Salma Mamdouh Abdelfatah Abdelkareem** | [LinkedIn](https://www.linkedin.com/in/salmaa-mamdouh) | [GitHub](https://github.com/Salma-Mamdouh) |
+| **Omar Tamer Fawzy** | [LinkedIn](https://www.linkedin.com/in/omar-tamer7777) | [GitHub](https://github.com/omartamer65455) |
+| **Habiba Sameh Shoaib** | [LinkedIn](https://www.linkedin.com/in/habiba-sameh-shoaib/) | [GitHub](https://github.com/habibasamehibrahem126-cmyk) |
+| **Karim Elawadi** | [LinkedIn](https://www.linkedin.com/in/karim-elawadi/) | [GitHub](https://github.com/karimelawadi) |
